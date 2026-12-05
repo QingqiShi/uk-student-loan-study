@@ -13,6 +13,7 @@
  * resolves correctly at build time (webpack statically analyses the URL pattern).
  */
 
+import { trackSimulationWorkerRecovered } from "@/lib/analytics";
 import { captureException } from "@/lib/posthog";
 import type {
   WorkerMessage,
@@ -44,7 +45,10 @@ function createWorker(): Worker {
 
   w.onmessage = (event: MessageEvent<WorkerResponse>) => {
     if (unreportedWorkerError) {
-      captureException(unreportedWorkerError, { retrySucceeded: true });
+      // An event, not an exception: a recovered load left the visitor with
+      // working charts, and as an exception it opened a new error-tracking
+      // issue every time a deploy renamed the app chunk.
+      trackSimulationWorkerRecovered(unreportedWorkerError.message);
       unreportedWorkerError = null;
     }
 
