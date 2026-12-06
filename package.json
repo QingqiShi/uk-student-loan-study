@@ -38,7 +38,7 @@
     "@eslint-react/eslint-plugin": "^5.30.7",
     "@eslint/js": "^10",
     "@next/eslint-plugin-next": "^16.4.6",
-    "@playwright/test": "^1.65.0",
+    "@playwright/test": "^1.65.2",
     "@resvg/resvg-js": "^2.6.2",
     "@rolldown/plugin-babel": "^0.3.2",
     "@tailwindcss/postcss": "^4.3.5",
