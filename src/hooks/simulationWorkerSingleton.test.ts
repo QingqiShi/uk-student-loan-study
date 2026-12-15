@@ -6,9 +6,15 @@ import type {
   WorkerResponse,
 } from "@/workers/simulation.worker";
 
-const mocks = vi.hoisted(() => ({ captureException: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  captureException: vi.fn(),
+  trackSimulationWorkerRecovered: vi.fn(),
+}));
 
 vi.mock("@/lib/posthog", () => ({ captureException: mocks.captureException }));
+vi.mock("@/lib/analytics", () => ({
+  trackSimulationWorkerRecovered: mocks.trackSimulationWorkerRecovered,
+}));
 
 const workers: FakeWorker[] = [];
 
@@ -68,6 +74,7 @@ describe("simulationWorkerSingleton", () => {
   afterEach(() => {
     workers.length = 0;
     mocks.captureException.mockClear();
+    mocks.trackSimulationWorkerRecovered.mockClear();
     vi.doUnmock("@/workers/runSimulation");
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
@@ -89,10 +96,10 @@ describe("simulationWorkerSingleton", () => {
     workers[1].respond({ id, result });
 
     expect(onResponse).toHaveBeenCalledExactlyOnceWith(result);
-    expect(mocks.captureException).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ message: "NetworkError: Load failed" }),
-      { retrySucceeded: true },
-    );
+    expect(
+      mocks.trackSimulationWorkerRecovered,
+    ).toHaveBeenCalledExactlyOnceWith("NetworkError: Load failed");
+    expect(mocks.captureException).not.toHaveBeenCalled();
   });
 
   it("runs pending simulations on the main thread when the new worker also fails", async () => {
@@ -115,6 +122,7 @@ describe("simulationWorkerSingleton", () => {
       expect.objectContaining({ message: "NetworkError: Load failed" }),
       { retrySucceeded: false },
     );
+    expect(mocks.trackSimulationWorkerRecovered).not.toHaveBeenCalled();
 
     postWorkerMessage(payload, onSecondResponse);
     await vi.waitFor(() => {

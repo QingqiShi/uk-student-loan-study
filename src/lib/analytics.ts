@@ -167,3 +167,11 @@ export function trackSharedLumpSumLoaded(value: number) {
 export function trackSharedRepaymentYearLoaded(year: number) {
   track("shared_repayment_year_loaded", { year });
 }
+
+// =============================================================================
+// Simulation Worker Events
+// =============================================================================
+
+export function trackSimulationWorkerRecovered(message: string) {
+  track("simulation_worker_recovered", { message });
+}
