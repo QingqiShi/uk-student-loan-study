@@ -11,8 +11,8 @@ import { cn } from "@/lib/utils";
  * Pass `value` to render a preformatted figure string in the subordinated
  * readout treatment instead — a leading "£" is dropped to a small `.cur` and a
  * trailing unit word ("total", "years", "year") drops to a small sans `.unit`,
- * so the digits stay the subject. In this mode the component renders a bare
- * fragment (no wrapper), inheriting the caller's mono/tabular container.
+ * so the digits stay the subject. In this mode the component renders a
+ * fragment (no outer wrapper), inheriting the caller's mono/tabular container.
  *
  * @example <Figure>{currencyFormatter.format(total)}</Figure>
  * @example <Figure value="£124k total" />  → £ · 124k · total
@@ -47,7 +47,9 @@ function Figure({
             £
           </span>
         )}
-        {body}
+        {/* Page translation replaces bare text next to a sibling, and React then
+            updates the detached node, so the reader keeps the old figure. */}
+        <span>{body}</span>
         {unit && (
           <span className="ml-[0.22em] font-sans text-[0.58em] font-medium tracking-[0.01em] text-muted-foreground">
             {unit}
