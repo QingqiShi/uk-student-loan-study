@@ -107,6 +107,16 @@ export default defineConfig(
     },
   },
   {
+    // chart.tsx is vendored shadcn code, which AGENTS.md keeps unmodified. Its
+    // typeof-guarded indexed reads and `?? undefined` trip checks added to
+    // strictTypeChecked in typescript-eslint 8.78 without being bugs.
+    files: ["src/components/ui/chart.tsx"],
+    rules: {
+      "@typescript-eslint/no-unsafe-never": "off",
+      "@typescript-eslint/no-unnecessary-condition": "off",
+    },
+  },
+  {
     // global-error.tsx renders a standalone HTML document outside the Next.js
     // router context, so next/link is unavailable — plain <a> is correct here.
     files: ["src/app/global-error.tsx"],

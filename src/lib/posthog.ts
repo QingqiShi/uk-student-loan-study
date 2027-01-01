@@ -37,7 +37,7 @@ function hasFrame(
   exceptionList: unknown[],
   matches: (frame: Record<string, unknown>) => boolean,
 ): boolean {
-  return exceptionList.some((exception: unknown) => {
+  return exceptionList.some((exception) => {
     if (!isRecord(exception) || !isRecord(exception.stacktrace)) return false;
     const frames = exception.stacktrace.frames;
     return (
@@ -48,7 +48,7 @@ function hasFrame(
 }
 
 function hasKnownBrowserMessage(exceptionList: unknown[]): boolean {
-  return exceptionList.some((exception: unknown) => {
+  return exceptionList.some((exception) => {
     if (!isRecord(exception)) return false;
     const value = exception.value;
     return (
