@@ -111,35 +111,31 @@ function calculatorHref(plan: PlanType, incomeGBP: number): string {
   return `/?loans=${plan}:${String(TYPICAL_BALANCE[plan])}&sal=${String(salary)}`;
 }
 
-function ThresholdNote({ estimate }: { estimate: OverseasRepaymentEstimate }) {
-  if (estimate.band.multiplier === 1) {
-    return <>the same as the UK&rsquo;s {formatGBP(estimate.ukThreshold)}</>;
-  }
-  return (
-    <>
-      {formatMultiplier(estimate.band.multiplier)} the UK&rsquo;s{" "}
-      {formatGBP(estimate.ukThreshold)}
-    </>
-  );
+// Page translation swaps each text node for an element of its own. React then
+// throws when it removes the old node, and shows a stale figure when it updates
+// one. So text that changes here is always the only child of its element, as one
+// string, which React replaces whole.
+
+function thresholdNote({
+  band,
+  ukThreshold,
+}: OverseasRepaymentEstimate): string {
+  return band.multiplier === 1
+    ? `the same as the UK’s ${formatGBP(ukThreshold)}`
+    : `${formatMultiplier(band.multiplier)} the UK’s ${formatGBP(ukThreshold)}`;
 }
 
-function RepaymentNote({ estimate }: { estimate: OverseasRepaymentEstimate }) {
+function repaymentNote(estimate: OverseasRepaymentEstimate): React.ReactNode {
   const { monthlyRepayment, ukMonthlyRepayment, territory } = estimate;
   if (monthlyRepayment === 0) {
-    return (
-      <>
-        Your income is below {territory.name}&rsquo;s threshold. Update your
-        details and SLC can defer repayments for 12 months.
-      </>
-    );
+    return `Your income is below ${territory.name}’s threshold. Update your details and SLC can defer repayments for 12 months.`;
   }
   const delta = monthlyRepayment - ukMonthlyRepayment;
   return (
     <>
-      {formatPercent(estimate.repaymentRate * 100)} of the{" "}
-      {formatGBP(Math.round(estimate.incomeAboveThreshold))} above your
-      threshold: {formatGBP(Math.round(estimate.annualRepayment))} a year,
-      rounded down to whole pounds each month.{" "}
+      <span>
+        {`${formatPercent(estimate.repaymentRate * 100)} of the ${formatGBP(Math.round(estimate.incomeAboveThreshold))} above your threshold: ${formatGBP(Math.round(estimate.annualRepayment))} a year, rounded down to whole pounds each month. `}
+      </span>
       {delta === 0 ? (
         <span className="font-medium text-foreground">
           The same as in the UK.
@@ -151,8 +147,7 @@ function RepaymentNote({ estimate }: { estimate: OverseasRepaymentEstimate }) {
             delta > 0 ? "text-signal" : "text-cta",
           )}
         >
-          {delta > 0 ? "+" : "−"}
-          {formatGBP(Math.abs(delta))}
+          <span>{`${delta > 0 ? "+" : "−"}${formatGBP(Math.abs(delta))}`}</span>
           <span className="font-sans font-medium"> a month vs the UK</span>
         </span>
       )}
@@ -160,7 +155,7 @@ function RepaymentNote({ estimate }: { estimate: OverseasRepaymentEstimate }) {
   );
 }
 
-function FixedNote({ estimate }: { estimate: OverseasRepaymentEstimate }) {
+function fixedNote(estimate: OverseasRepaymentEstimate): string {
   const { fixedMonthlyRepayment, monthlyRepayment, plan } = estimate;
   const delta = fixedMonthlyRepayment - monthlyRepayment;
   let comparison: string;
@@ -176,13 +171,7 @@ function FixedNote({ estimate }: { estimate: OverseasRepaymentEstimate }) {
   // Only Plan 2 interest tracks income, so only Plan 2 has a highest rate.
   const interest =
     plan === "PLAN_2" ? ", plus interest at the highest rate" : "";
-  return (
-    <>
-      {comparison}
-      {interest}. It still reduces your balance, but unpaid months become
-      arrears.
-    </>
-  );
+  return `${comparison}${interest}. It still reduces your balance, but unpaid months become arrears.`;
 }
 
 function interestReadout(estimate: OverseasRepaymentEstimate): {
@@ -196,14 +185,13 @@ function interestReadout(estimate: OverseasRepaymentEstimate): {
         figure: `RPI + ${(estimate.plan2InterestAboveRpi ?? 0).toFixed(1)}%`,
         note: (
           <>
-            Based on the income you give SLC, against {territory.name}&rsquo;s
-            interest thresholds of {formatGBP(estimate.threshold)} to{" "}
-            {formatGBP(band.plan2UpperThreshold)}: RPI at the lower, RPI + 3% at
-            the upper. The{" "}
+            <span>
+              {`Based on the income you give SLC, against ${territory.name}’s interest thresholds of ${formatGBP(estimate.threshold)} to ${formatGBP(band.plan2UpperThreshold)}: RPI at the lower, RPI + 3% at the upper. The `}
+            </span>
             <Link href="/guides/interest-rate-cap" className={guideLink}>
               Plan 2 interest cap
-            </Link>{" "}
-            still applies.
+            </Link>
+            <span> still applies.</span>
           </>
         ),
       };
@@ -263,18 +251,18 @@ export function OverseasRepaymentEstimator() {
     {
       eyebrow: `Your repayment threshold in ${territory.name}`,
       figure: formatGBP(estimate.threshold),
-      note: <ThresholdNote estimate={estimate} />,
+      note: thresholdNote(estimate),
     },
     {
       eyebrow: "Monthly repayment",
       figure: formatGBP(estimate.monthlyRepayment),
-      note: <RepaymentNote estimate={estimate} />,
+      note: repaymentNote(estimate),
     },
     {
       eyebrow: "If you don't update your details",
       figure: formatGBPPence(estimate.fixedMonthlyRepayment),
       tone: "cost",
-      note: <FixedNote estimate={estimate} />,
+      note: fixedNote(estimate),
     },
     {
       eyebrow: "Interest while abroad",
@@ -443,33 +431,30 @@ export function OverseasRepaymentEstimator() {
         <div className="space-y-1">
           <p>
             {sterling ? (
-              <>
-                SLC uses a rate of 1 for {territory.name}, so no conversion
-                applies.
-              </>
+              `SLC uses a rate of 1 for ${territory.name}, so no conversion applies.`
             ) : (
               <>
-                SLC uses HMRC&rsquo;s annual average rate: 1{" "}
-                {territory.currency} ={" "}
+                <span>
+                  {`SLC uses HMRC’s annual average rate: 1 ${territory.currency} = `}
+                </span>
                 <span className="font-mono text-foreground tabular-nums">
                   {formatExchangeRate(territory.exchangeRateToGBP)}
                 </span>
                 {localCurrency && (
                   <>
-                    , which makes your salary{" "}
+                    <span>, which makes your salary </span>
                     <span className="font-mono text-foreground tabular-nums">
                       {formatGBP(Math.round(income))}
                     </span>
                   </>
                 )}
-                .
+                <span>.</span>
               </>
             )}
           </p>
           <p>
             <ExternalLink href={OVERSEAS_SOURCE_URLS[plan]}>
-              GOV.UK: {PLAN_LABELS[plan]} overseas thresholds,{" "}
-              {OVERSEAS_TAX_YEAR}
+              {`GOV.UK: ${PLAN_LABELS[plan]} overseas thresholds, ${OVERSEAS_TAX_YEAR}`}
             </ExternalLink>
           </p>
         </div>
