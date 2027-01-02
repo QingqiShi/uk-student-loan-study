@@ -65,4 +65,4 @@ const defaultPreset = PRESETS.find((p) => p.id === DEFAULT_PRESET_ID);
 if (!defaultPreset) {
   throw new Error(`Default preset "${DEFAULT_PRESET_ID}" not found in PRESETS`);
 }
-export const DEFAULT_PRESET: Preset = defaultPreset;
+export const DEFAULT_PRESET = defaultPreset;
